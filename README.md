@@ -60,10 +60,10 @@ Backend berjalan pada port 3000 dan frontend menggunakan port 5173.
 Data anime disimpan sementara menggunakan array di dalam memori backend.Jadi jika hanya melakukan running pada frontend saja, datanya akan kosong. Untuk pengujian server ada di `anime.http` di dalam folder `adhinime-backend`
 
 ## Tampilan Mobile
-![Mobile](docs/screenshots/Bab-10/Mobile.png)
+![Mobile](./screenshot/Bab%2010%20Postgres/Mobile.png)
 
 ## Tampilan Website
-![Website](docs/screenshots/Bab-10/Website.png)
+![Website](./screenshot/Bab%2010%20Postgres/Website.png)
 
 ## Dokumentasi
 Screenshot tahapan pengerjaan tersedia di `./screenshot/Bab 10 Postgres`.
