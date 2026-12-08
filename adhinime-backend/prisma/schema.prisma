@@ -1,0 +1,23 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Anime {
+  id          Int      @id @default(autoincrement())
+  judul       String   @unique
+  gambar      String   @default("")
+  genre       String[] @default([])
+  rating      Float?
+  episode     Int?
+  status      String
+  popularitas Int      @default(0)
+  tren        Int      @default(0)
+  sinopsis    String   @default("")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}

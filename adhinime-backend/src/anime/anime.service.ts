@@ -4,50 +4,54 @@ import {
   ConflictException,
 } from '@nestjs/common';
 
-import { Anime } from './entities/anime.entity.js';
+import { PrismaService } from '../prisma/prisma.service.js';
 import { CreateAnimeDto } from './dto/create-anime.dto.js';
 import { UpdateAnimeDto } from './dto/update-anime.dto.js';
 
 @Injectable()
 export class AnimeService {
-  private anime: Anime[] = [];
-  private nextId = 1;
+  constructor(private readonly prisma: PrismaService) {}
 
-  // CREATE
-  create(createAnimeDto: CreateAnimeDto) {
-    const duplikat = this.anime.find(
-      (a) => a.judul.toLowerCase() === createAnimeDto.judul.toLowerCase(),
-    );
+  async create(createAnimeDto: CreateAnimeDto) {
+    const duplikat = await this.prisma.anime.findFirst({
+      where: {
+        judul: {
+          equals: createAnimeDto.judul,
+          mode: 'insensitive',
+        },
+      },
+    });
 
     if (duplikat) {
       throw new ConflictException('Anime sudah terdaftar');
     }
 
-    const dataBaru: Anime = {
-      id: this.nextId++,
-      judul: createAnimeDto.judul,
-      gambar: createAnimeDto.gambar ?? '',
-      genre: createAnimeDto.genre ?? [],
-      rating: createAnimeDto.rating ?? null,
-      episode: createAnimeDto.episode ?? null,
-      status: createAnimeDto.status,
-      popularitas: createAnimeDto.popularitas ?? 0,
-      tren: createAnimeDto.tren ?? 0,
-      sinopsis: createAnimeDto.sinopsis ?? '',
-    };
-
-    this.anime.push(dataBaru);
-    return dataBaru;
+    return this.prisma.anime.create({
+      data: {
+        ...createAnimeDto,
+        gambar: createAnimeDto.gambar ?? '',
+        genre: createAnimeDto.genre ?? [],
+        rating: createAnimeDto.rating ?? null,
+        episode: createAnimeDto.episode ?? null,
+        popularitas: createAnimeDto.popularitas ?? 0,
+        tren: createAnimeDto.tren ?? 0,
+        sinopsis: createAnimeDto.sinopsis ?? '',
+      },
+    });
   }
 
-  // READ ALL
-  findAll() {
-    return this.anime;
+  async findAll() {
+    return this.prisma.anime.findMany({
+      orderBy: {
+        id: 'asc',
+      },
+    });
   }
 
-  // READ ONE
-  findOne(id: number) {
-    const data = this.anime.find((a) => a.id === id);
+  async findOne(id: number) {
+    const data = await this.prisma.anime.findUnique({
+      where: { id },
+    });
 
     if (!data) {
       throw new NotFoundException('Anime tidak ditemukan');
@@ -56,20 +60,65 @@ export class AnimeService {
     return data;
   }
 
-  // UPDATE
-  update(id: number, updateAnimeDto: UpdateAnimeDto) {
-    const data = this.findOne(id);
+  async update(id: number, updateAnimeDto: UpdateAnimeDto) {
+    await this.findOne(id);
 
-    Object.assign(data, updateAnimeDto);
+    if (updateAnimeDto.judul) {
+      const duplikat = await this.prisma.anime.findFirst({
+        where: {
+          id: { not: id },
+          judul: {
+            equals: updateAnimeDto.judul,
+            mode: 'insensitive',
+          },
+        },
+      });
 
-    return data;
+      if (duplikat) {
+        throw new ConflictException('Anime sudah terdaftar');
+      }
+    }
+
+    return this.prisma.anime.update({
+      where: { id },
+      data: updateAnimeDto,
+    });
   }
 
-  // DELETE
-  remove(id: number) {
-    const data = this.findOne(id);
 
-    this.anime = this.anime.filter((a) => a.id !== id);
+  async filterByStatus(status: string) {
+    return this.prisma.anime.findMany({
+      where: {
+        status: {
+          equals: status,
+          mode: 'insensitive',
+        },
+      },
+      orderBy: {
+        id: 'asc',
+      },
+    });
+  }
+
+  async count(status?: string) {
+    return this.prisma.anime.count({
+      where: status
+        ? {
+            status: {
+              equals: status,
+              mode: 'insensitive',
+            },
+          }
+        : undefined,
+    });
+  }
+
+  async remove(id: number) {
+    const data = await this.findOne(id);
+
+    await this.prisma.anime.delete({
+      where: { id },
+    });
 
     return {
       message: 'Anime berhasil dihapus',

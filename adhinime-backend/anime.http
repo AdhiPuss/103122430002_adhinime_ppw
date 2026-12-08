@@ -23,16 +23,18 @@ GET {{baseUrl}}/anime
 GET {{baseUrl}}/anime/1
 
 ### 4. PATCH - Update Anime
-PATCH {{baseUrl}}/anime/1
+PATCH {{baseUrl}}/anime/3
 Content-Type: application/json
 
 {
+  "id": 1,
+  "judul": "Sousou no Frieren Season 2",
   "rating": 9.5,
   "popularitas": 98
 }
 
 ### 5. DELETE - Hapus Anime
-DELETE {{baseUrl}}/anime/1
+DELETE {{baseUrl}}/anime/3
 
 ### 6. GET - Tes Error Not Found
 GET {{baseUrl}}/anime/1
@@ -45,3 +47,19 @@ Content-Type: application/json
   "judul": "Sousou no Frieren",
   "status": "tamat"
 }
+
+### 8. GET Filter Anime Tamat
+GET http://localhost:3000/anime/filter?status=tamat
+
+### 9. GET Filter Anime Ongoing
+GET http://localhost:3000/anime/filter?status=ongoing
+
+### 10. GET Count Semua Anime
+GET http://localhost:3000/anime/count
+
+### 11. GET Count Anime Tamat
+GET http://localhost:3000/anime/count?status=tamat
+
+### 12. GET Count Anime Ongoing
+GET http://localhost:3000/anime/count?status=ongoing
+

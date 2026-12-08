@@ -6,7 +6,8 @@ import {
   Patch,
   Param,
   Delete,
-  ParseIntPipe,
+  Query,
+  ParseIntPipe, 
 } from '@nestjs/common';
 
 import { AnimeService } from './anime.service.js';
@@ -23,6 +24,18 @@ export class AnimeController {
     return this.animeService.findAll();
   }
 
+  // menghitung anime dengan status tertentu
+  @Get('count')
+  count(@Query('status') status?: string) {
+    return this.animeService.count(status);
+  }
+
+  // Mengambil anime berdasarkan status, misalnya Completed atau Ongoing
+  @Get('filter')
+  filterByStatus(@Query('status') status: string) {
+    return this.animeService.filterByStatus(status);
+  }
+  
   // GET: Menampilkan anime berdasarkan ID
   @Get(':id')
   findOne(@Param('id', ParseIntPipe) id: number) {

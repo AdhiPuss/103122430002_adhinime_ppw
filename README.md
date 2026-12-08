@@ -2,12 +2,18 @@
 
 **AdhiNime** merupakan website katalog anime yang dikembangkan menggunakan React dan NestJS. Website ini menyediakan informasi anime, termasuk judul, genre, rating, episode, status, popularitas, dan sinopsis.
 
-## Teknologi
-- React + Vite (Frontend)
-- NestJS (Backend)
+### Frontend
+- React.js
+- Tailwind CSS
+
+### Backend
+- NestJS
 - TypeScript
 - REST API
-- Class Validator
+
+### Database
+- PostgreSQL
+- Prisma ORM
 
 ## Struktur Proyek
 - `adhinime-frontend/` – Tampilan dan antarmuka website.
@@ -53,5 +59,11 @@ Backend berjalan pada port 3000 dan frontend menggunakan port 5173.
 ## Penyimpanan Data
 Data anime disimpan sementara menggunakan array di dalam memori backend.Jadi jika hanya melakukan running pada frontend saja, datanya akan kosong. Untuk pengujian server ada di `anime.http` di dalam folder `adhinime-backend`
 
+## Tampilan Mobile
+![Mobile](docs/screenshots/Bab-10/Mobile.png)
+
+## Tampilan Website
+![Website](docs/screenshots/Bab-10/Website.png)
+
 ## Dokumentasi
-Screenshot tahapan pengerjaan tersedia di `./screenshot/Bab 9 Nest Js`.
+Screenshot tahapan pengerjaan tersedia di `./screenshot/Bab 10 Postgres`.
