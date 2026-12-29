@@ -338,3 +338,77 @@ footer p {
         height: 240px;
     }
 }
+
+.nav-user-email {
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #aaa;
+  font-size: 12px;
+}
+
+.btn-logout {
+  padding: 8px 14px;
+  background: #2a2a36;
+  border: 1px solid #3a3a48;
+  border-radius: 20px;
+  color: #ddd;
+  font-size: 12px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.btn-logout:hover {
+  background: #a855f7;
+  border-color: #a855f7;
+  color: white;
+}
+
+@media (max-width: 600px) {
+  .nav-user-email {
+    display: none;
+  }
+}
+
+.nav-admin-badge {
+  padding: 5px 9px;
+  border-radius: 5px;
+  background: rgba(168, 85, 247, 0.15);
+  border: 1px solid rgba(168, 85, 247, 0.4);
+  color: #c084fc;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.nav-user-email {
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #aaa;
+  font-size: 12px;
+}
+
+.btn-logout {
+  padding: 8px 14px;
+  background: #2a2a36;
+  border: 1px solid #3a3a48;
+  border-radius: 20px;
+  color: #ddd;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.btn-logout:hover {
+  background: #a855f7;
+  border-color: #a855f7;
+  color: white;
+}
+
+@media (max-width: 600px) {
+  .nav-user-email {
+    display: none;
+  }
+}

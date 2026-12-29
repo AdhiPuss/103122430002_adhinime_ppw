@@ -1,8 +1,13 @@
-import { useState } from 'react'
+import { useState } from 'react';
 
-// props: halaman, role, onPindah, onRole
-function Header({ halaman, role, onPindah, onRole }) {
-  const [menuTerbuka, setMenuTerbuka] = useState(false)
+function Header({
+  halaman,
+  role,
+  user,
+  onPindah,
+  onLogout,
+}) {
+  const [menuTerbuka, setMenuTerbuka] = useState(false);
 
   const menu = [
     ['home', 'Home'],
@@ -10,20 +15,27 @@ function Header({ halaman, role, onPindah, onRole }) {
     ['trending', 'Trending'],
     ['latest', 'Latest'],
     ['genre', 'Genre'],
-  ]
+  ];
+
   if (role === 'admin') {
-    menu.push(['admin', 'Admin'])
+    menu.push(['admin', 'Admin']);
   }
 
   const klik = (e, tujuan, cari = false) => {
-    e.preventDefault()
-    onPindah(tujuan, cari)
-    setMenuTerbuka(false)
-  }
+    e.preventDefault();
+    onPindah(tujuan, cari);
+    setMenuTerbuka(false);
+  };
 
   return (
     <header className="navbar">
-      <div className="logo">AdhiNime</div>
+      <div
+        className="logo"
+        onClick={() => onPindah('home')}
+        style={{ cursor: 'pointer' }}
+      >
+        AdhiNime
+      </div>
 
       <nav id="menu" className={menuTerbuka ? 'open' : ''}>
         {menu.map(([kode, label]) => (
@@ -39,18 +51,48 @@ function Header({ halaman, role, onPindah, onRole }) {
       </nav>
 
       <div className="nav-actions">
-        <button
-          className={role === 'admin' ? 'btn-role aktif' : 'btn-role'}
-          onClick={() => onRole(role === 'admin' ? 'user' : 'admin')}
+        <span className="nav-user-email" title={user?.email}>
+          {user?.email}
+        </span>
+
+        {role === 'admin' && (
+          <span className="nav-admin-badge">
+            ADMIN
+          </span>
+        )}
+
+        <a
+          href="#"
+          title="Cari anime"
+          onClick={(e) => klik(e, 'anime', true)}
         >
-          {role === 'admin' ? '🛠 Keluar Admin' : '🛠 Masuk Admin'}
+          🔍
+        </a>
+
+        <a
+          href="#"
+          title="Profil"
+          onClick={(e) => klik(e, 'profil')}
+        >
+          👤
+        </a>
+
+        <button
+          className="btn-logout"
+          onClick={onLogout}
+        >
+          Logout
         </button>
-        <a href="#" title="Cari anime" onClick={(e) => klik(e, 'anime', true)}>🔍</a>
-        <a href="#" title="Profil" onClick={(e) => klik(e, 'profil')}>👤</a>
-        <button id="menu-btn" onClick={() => setMenuTerbuka(!menuTerbuka)}>☰</button>
+
+        <button
+          id="menu-btn"
+          onClick={() => setMenuTerbuka(!menuTerbuka)}
+        >
+          ☰
+        </button>
       </div>
     </header>
-  )
+  );
 }
 
-export default Header
+export default Header;

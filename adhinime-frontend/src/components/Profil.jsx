@@ -2,7 +2,7 @@ import { useState } from 'react'
 import usePageCss from '../hooks/usePageCss'
 
 // props: role ('user' atau 'admin')
-function Profil({ role }) {
+function Profil({ role, user }) {
   usePageCss(['/css/profil.css'])
 
   const [nama, setNama] = useState('Adhi')
@@ -34,9 +34,20 @@ function Profil({ role }) {
           <span className="badge-title">Wibu Sepuh</span>
 
           <div className="info-list">
-            <div><small>Username</small><strong>PussKanae</strong></div>
-            <div><small>Email</small><strong>adhipuspo@gmail.com</strong></div>
-            <div><small>Bergabung Sejak</small><strong>Oktober 2026</strong></div>
+            <div>
+              <small>Username</small>
+              <strong>{user?.email?.split('@')[0] || '-'}</strong>
+            </div>
+
+            <div>
+              <small>Email</small>
+              <strong>{user?.email || '-'}</strong>
+            </div>
+
+            <div>
+              <small>User ID</small>
+              <strong>{user?.id || '-'}</strong>
+            </div>
           </div>
 
           <button className="btn-edit" onClick={() => setFormTerbuka(!formTerbuka)}>

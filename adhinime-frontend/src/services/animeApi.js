@@ -1,62 +1,64 @@
-const API_URL = 'http://localhost:3000/anime';
+const API_URL = `${import.meta.env.VITE_API_URL || 'http://localhost:3000'}/anime`;
 
-// GET: Mengambil semua anime
-export const ambilSemuaAnime = async () => {
-  const response = await fetch(API_URL);
+const getHeaders = (json = false) => {
+  const token = sessionStorage.getItem('adhinime_access_token');
 
-  if (!response.ok) {
-    throw new Error('Gagal mengambil data anime');
-  }
+  return {
+    ...(json && {
+      'Content-Type': 'application/json',
+    }),
 
-  return response.json();
+    ...(token && {
+      Authorization: `Bearer ${token}`,
+    }),
+  };
 };
 
-// POST: Menambahkan anime
+const bacaRespons = async (response) => {
+  const data = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    throw new Error(
+      data.message || 'Permintaan Anime gagal.',
+    );
+  }
+
+  return data;
+};
+
+export const ambilSemuaAnime = async () => {
+  const response = await fetch(API_URL, {
+    headers: getHeaders(),
+  });
+
+  return bacaRespons(response);
+};
+
 export const tambahAnimeApi = async (data) => {
   const response = await fetch(API_URL, {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-    },
+    headers: getHeaders(true),
     body: JSON.stringify(data),
   });
 
-  if (!response.ok) {
-    const error = await response.json();
-    throw new Error(error.message || 'Gagal menambahkan anime');
-  }
-
-  return response.json();
+  return bacaRespons(response);
 };
 
-// PATCH: Mengubah anime
 export const ubahAnimeApi = async (id, data) => {
   const response = await fetch(`${API_URL}/${id}`, {
     method: 'PATCH',
-    headers: {
-      'Content-Type': 'application/json',
-    },
+    headers: getHeaders(true),
     body: JSON.stringify(data),
   });
 
-  if (!response.ok) {
-    const error = await response.json();
-    throw new Error(error.message || 'Gagal mengubah anime');
-  }
-
-  return response.json();
+  return bacaRespons(response);
 };
 
-// DELETE: Menghapus anime
 export const hapusAnimeApi = async (id) => {
   const response = await fetch(`${API_URL}/${id}`, {
     method: 'DELETE',
+    headers: getHeaders(),
   });
 
-  if (!response.ok) {
-    const error = await response.json();
-    throw new Error(error.message || 'Gagal menghapus anime');
-  }
-
-  return response.json();
+  return bacaRespons(response);
 };

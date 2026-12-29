@@ -25,12 +25,12 @@ function Admin({ daftarAnime, onTambah, onUbah, onHapus }) {
 
   const simpan = (data) => {
     if (animeDiedit) {
-      onUbah(animeDiedit.id, data)
-      setAnimeDiedit(null)
+      onUbah(animeDiedit.id, data);
+      setAnimeDiedit(null);
     } else {
-      onTambah({ id: Date.now(), tren: 0, ...data })
+      onTambah(data);
     }
-  }
+  };
 
   const jumlahOngoing = daftarAnime.filter((a) => a.status === 'ongoing').length
   const jumlahTamat = daftarAnime.filter((a) => a.status === 'tamat').length

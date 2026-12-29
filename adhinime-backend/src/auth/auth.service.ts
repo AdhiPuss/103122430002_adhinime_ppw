@@ -3,8 +3,10 @@ import {
   ConflictException,
   UnauthorizedException,
 } from '@nestjs/common';
+
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcryptjs';
+
 import { PrismaService } from '../prisma/prisma.service.js';
 import { RegisterDto } from './dto/register.dto.js';
 import { LoginDto } from './dto/login.dto.js';
@@ -27,16 +29,21 @@ export class AuthService {
       throw new ConflictException('Email sudah terdaftar');
     }
 
-    const passwordHash = await bcrypt.hash(registerDto.password, 12);
+    const passwordHash = await bcrypt.hash(
+      registerDto.password,
+      12,
+    );
 
     const user = await this.prisma.user.create({
       data: {
         email,
         passwordHash,
+        role: 'user',
       },
       select: {
         id: true,
         email: true,
+        role: true,
         createdAt: true,
       },
     });
@@ -55,7 +62,9 @@ export class AuthService {
     });
 
     if (!user) {
-      throw new UnauthorizedException('Email atau password salah');
+      throw new UnauthorizedException(
+        'Email atau password salah',
+      );
     }
 
     const passwordValid = await bcrypt.compare(
@@ -64,12 +73,15 @@ export class AuthService {
     );
 
     if (!passwordValid) {
-      throw new UnauthorizedException('Email atau password salah');
+      throw new UnauthorizedException(
+        'Email atau password salah',
+      );
     }
 
     const payload = {
       sub: user.id,
       email: user.email,
+      role: user.role,
     };
 
     const accessToken = await this.jwtService.signAsync(payload);
@@ -80,6 +92,7 @@ export class AuthService {
       user: {
         id: user.id,
         email: user.email,
+        role: user.role,
       },
     };
   }

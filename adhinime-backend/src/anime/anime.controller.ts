@@ -7,52 +7,53 @@ import {
   Param,
   Delete,
   Query,
-  ParseIntPipe, 
+  ParseIntPipe,
   UseGuards,
 } from '@nestjs/common';
 
 import { AnimeService } from './anime.service.js';
 import { CreateAnimeDto } from './dto/create-anime.dto.js';
 import { UpdateAnimeDto } from './dto/update-anime.dto.js';
+
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
+import { RolesGuard } from '../auth/guards/roles.guard.js';
+import { Roles } from '../auth/decorators/roles.decorator.js';
 
 @Controller('anime')
 @UseGuards(JwtAuthGuard)
 export class AnimeController {
   constructor(private readonly animeService: AnimeService) {}
 
-  // GET: Menampilkan semua anime
   @Get()
   findAll() {
     return this.animeService.findAll();
   }
 
-  // menghitung anime dengan status tertentu
   @Get('count')
   count(@Query('status') status?: string) {
     return this.animeService.count(status);
   }
 
-  // Mengambil anime berdasarkan status, misalnya Completed atau Ongoing
   @Get('filter')
   filterByStatus(@Query('status') status: string) {
     return this.animeService.filterByStatus(status);
   }
-  
-  // GET: Menampilkan anime berdasarkan ID
+
   @Get(':id')
   findOne(@Param('id', ParseIntPipe) id: number) {
     return this.animeService.findOne(id);
   }
 
-  // POST: Menambahkan anime
   @Post()
+  @UseGuards(RolesGuard)
+  @Roles('admin')
   create(@Body() createAnimeDto: CreateAnimeDto) {
     return this.animeService.create(createAnimeDto);
   }
 
-  // PATCH: Mengubah data anime
   @Patch(':id')
+  @UseGuards(RolesGuard)
+  @Roles('admin')
   update(
     @Param('id', ParseIntPipe) id: number,
     @Body() updateAnimeDto: UpdateAnimeDto,
@@ -60,8 +61,9 @@ export class AnimeController {
     return this.animeService.update(id, updateAnimeDto);
   }
 
-  // DELETE: Menghapus anime
   @Delete(':id')
+  @UseGuards(RolesGuard)
+  @Roles('admin')
   remove(@Param('id', ParseIntPipe) id: number) {
     return this.animeService.remove(id);
   }

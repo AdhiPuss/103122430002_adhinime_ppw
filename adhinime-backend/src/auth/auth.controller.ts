@@ -8,6 +8,7 @@ import {
   ValidationPipe,
   Req,
 } from '@nestjs/common';
+
 import { Request } from 'express';
 import { AuthService } from './auth.service.js';
 import { RegisterDto } from './dto/register.dto.js';
@@ -18,15 +19,19 @@ import { Throttle, ThrottlerGuard } from '@nestjs/throttler';
 interface AuthenticatedRequest extends Request {
   user: {
     sub: number;
+    id: number;
     email: string;
+    role: string;
   };
 }
 
 @Controller('auth')
-@UsePipes(new ValidationPipe({
-  whitelist: true,
-  transform: true,
-}))
+@UsePipes(
+  new ValidationPipe({
+    whitelist: true,
+    transform: true,
+  }),
+)
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
