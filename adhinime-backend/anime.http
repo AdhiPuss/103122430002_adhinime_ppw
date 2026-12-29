@@ -63,3 +63,50 @@ GET http://localhost:3000/anime/count?status=tamat
 ### 12. GET Count Anime Ongoing
 GET http://localhost:3000/anime/count?status=ongoing
 
+### 13. REGISTER USER
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "email": "adhipuspo@gmail.com",
+  "password": "AdhiNime123"
+}
+
+### 14. LOGIN USER
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "adhipuspo@gmail.com",
+  "password": "AdhiNime123"
+}
+
+### 15. AKSES ENDPOINT PRIVAT TANPA TOKEN
+GET {{baseUrl}}/auth/me
+
+### 16. AKSES ENDPOINT PRIVAT DENGAN TOKEN
+GET {{baseUrl}}/auth/me
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjIsImVtYWlsIjoiYWRoaXB1c3BvQGdtYWlsLmNvbSIsImlhdCI6MTc5ODEyMjg5MiwiZXhwIjoxNzk4MjA5MjkyfQ.1dbcCMWx1CuYf__RZwOYS9qlQzl3zzYR0Z5CM2tyek0
+
+### GET Anime Dengan Token
+GET http://localhost:3000/anime
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjIsImVtYWlsIjoiYWRoaXB1c3BvQGdtYWlsLmNvbSIsImlhdCI6MTc5ODEyMjg5MiwiZXhwIjoxNzk4MjA5MjkyfQ.1dbcCMWx1CuYf__RZwOYS9qlQzl3zzYR0Z5CM2tyek0
+
+### GET Count Dengan Token
+GET http://localhost:3000/anime/count
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjIsImVtYWlsIjoiYWRoaXB1c3BvQGdtYWlsLmNvbSIsImlhdCI6MTc5ODEyMjg5MiwiZXhwIjoxNzk4MjA5MjkyfQ.1dbcCMWx1CuYf__RZwOYS9qlQzl3zzYR0Z5CM2tyek0
+
+### GET Filter Dengan Token
+GET http://localhost:3000/anime/filter?status=Completed
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjIsImVtYWlsIjoiYWRoaXB1c3BvQGdtYWlsLmNvbSIsImlhdCI6MTc5ODEyMjg5MiwiZXhwIjoxNzk4MjA5MjkyfQ.1dbcCMWx1CuYf__RZwOYS9qlQzl3zzYR0Z5CM2tyek0
+
+### TEST RATE LIMIT LOGIN
+POST http://localhost:3000/auth/login
+Content-Type: application/json
+
+{
+  "email": "adhi@example.com",
+  "password": "PasswordSalah123"
+}
+
+

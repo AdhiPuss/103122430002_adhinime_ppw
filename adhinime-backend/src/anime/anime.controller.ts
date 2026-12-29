@@ -8,13 +8,16 @@ import {
   Delete,
   Query,
   ParseIntPipe, 
+  UseGuards,
 } from '@nestjs/common';
 
 import { AnimeService } from './anime.service.js';
 import { CreateAnimeDto } from './dto/create-anime.dto.js';
 import { UpdateAnimeDto } from './dto/update-anime.dto.js';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
 
 @Controller('anime')
+@UseGuards(JwtAuthGuard)
 export class AnimeController {
   constructor(private readonly animeService: AnimeService) {}
 
