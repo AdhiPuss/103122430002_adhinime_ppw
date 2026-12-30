@@ -99,38 +99,29 @@ function App() {
   };
 
   const tambahAnime = async (data) => {
-    try {
-      const hasil = await tambahAnimeApi(data);
-      setDaftarAnime((prev) => [...prev, hasil]);
-    } catch (error) {
-      alert(error.message);
-    }
+    const hasil = await tambahAnimeApi(data);
+    setDaftarAnime((prev) => [...prev, hasil]);
+    return hasil;
   };
 
   const ubahAnime = async (id, data) => {
-    try {
-      const hasil = await ubahAnimeApi(id, data);
+    const hasil = await ubahAnimeApi(id, data);
 
-      setDaftarAnime((prev) =>
-        prev.map((anime) =>
-          anime.id === id ? hasil : anime,
-        ),
-      );
-    } catch (error) {
-      alert(error.message);
-    }
+    setDaftarAnime((prev) =>
+      prev.map((anime) =>
+        anime.id === id ? hasil : anime
+      )
+    );
+
+    return hasil;
   };
 
   const hapusAnime = async (id) => {
-    try {
-      await hapusAnimeApi(id);
+    await hapusAnimeApi(id);
 
-      setDaftarAnime((prev) =>
-        prev.filter((anime) => anime.id !== id),
-      );
-    } catch (error) {
-      alert(error.message);
-    }
+    setDaftarAnime((prev) =>
+      prev.filter((anime) => anime.id !== id)
+    );
   };
 
   if (memeriksaAuth) {

@@ -81,6 +81,15 @@ Content-Type: application/json
   "password": "AdhiNime123"
 }
 
+### 14. LOGIN ADMIN
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@adhinime.com",
+  "password": "admin123"
+}
+
 ### 15. AKSES ENDPOINT PRIVAT TANPA TOKEN
 GET {{baseUrl}}/auth/me
 
@@ -109,4 +118,25 @@ Content-Type: application/json
   "password": "PasswordSalah123"
 }
 
+@baseUrl = http://localhost:3000
 
+### LOGIN ADMIN
+# @name login
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+    "email": "admin@adhinime.com",
+    "password": "admin123"
+}
+
+### GENERATE ANIME DENGAN AI
+@token = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjMsImVtYWlsIjoiYWRtaW5AYWRoaW5pbWUuY29tIiwicm9sZSI6ImFkbWluIiwiaWF0IjoxNzk4NjEyNDUwLCJleHAiOjE3OTg2OTg4NTB9.mup2t0aCNfonN4zFjwN5ip7soAr2a6_kyIZSsGxew0o
+
+POST {{baseUrl}}/ai/generate-anime
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjMsImVtYWlsIjoiYWRtaW5AYWRoaW5pbWUuY29tIiwicm9sZSI6ImFkbWluIiwiaWF0IjoxNzk4NjEyNDUwLCJleHAiOjE3OTg2OTg4NTB9.mup2t0aCNfonN4zFjwN5ip7soAr2a6_kyIZSsGxew0o
+
+{
+    "deskripsi": "Buat data anime Frieren, anime fantasy adventure tentang penyihir elf yang melakukan perjalanan setelah mengalahkan Demon King. Anime ini memiliki 28 episode dan sudah tamat."
+}

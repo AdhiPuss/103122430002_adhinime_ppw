@@ -1,89 +1,196 @@
-import { useState } from 'react'
-import { DAFTAR_GENRE, STATUS_ANIME } from '../data/animeAwal'
+import { useState } from 'react';
+import { DAFTAR_GENRE, STATUS_ANIME } from '../data/animeAwal';
+import { generateAnimeAi } from '../services/aiApi';
 
-// props: dataAwal (anime yang diedit atau null), onSimpan (fungsi), onBatal (fungsi)
 function FormAnime({ dataAwal, onSimpan, onBatal }) {
-  // Controlled component: semua input disimpan di state
-  const [judul, setJudul] = useState(dataAwal ? dataAwal.judul : '')
-  const [genre, setGenre] = useState(dataAwal ? dataAwal.genre : [])
+  const [judul, setJudul] = useState(dataAwal?.judul || '');
+  const [genre, setGenre] = useState(dataAwal?.genre || []);
   const [rating, setRating] = useState(
-    dataAwal && dataAwal.rating !== null ? String(dataAwal.rating) : '',
-  )
+    dataAwal?.rating != null ? String(dataAwal.rating) : ''
+  );
   const [episode, setEpisode] = useState(
-    dataAwal && dataAwal.episode !== null ? String(dataAwal.episode) : '',
-  )
-  const [status, setStatus] = useState(dataAwal ? dataAwal.status : 'ongoing')
-  const [popularitas, setPopularitas] = useState(dataAwal ? String(dataAwal.popularitas) : '50')
-  const [gambar, setGambar] = useState(dataAwal ? dataAwal.gambar : '')
-  const [sinopsis, setSinopsis] = useState(dataAwal ? dataAwal.sinopsis : '')
-  const [pesanError, setPesanError] = useState('')
+    dataAwal?.episode != null ? String(dataAwal.episode) : ''
+  );
+  const [status, setStatus] = useState(dataAwal?.status || 'ongoing');
+  const [popularitas, setPopularitas] = useState(
+    String(dataAwal?.popularitas ?? 50)
+  );
+  const [gambar, setGambar] = useState(dataAwal?.gambar || '');
+  const [sinopsis, setSinopsis] = useState(dataAwal?.sinopsis || '');
+  const [pesanError, setPesanError] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [deskripsiAi, setDeskripsiAi] = useState('');
+  const [loadingAi, setLoadingAi] = useState(false);
+  const [pesanAi, setPesanAi] = useState('');
 
   const pilihGenre = (nama) => {
-    if (genre.includes(nama)) {
-      setGenre(genre.filter((g) => g !== nama))
-    } else {
-      setGenre([...genre, nama])
+    setGenre((prev) =>
+      prev.includes(nama)
+        ? prev.filter((g) => g !== nama)
+        : [...prev, nama]
+    );
+  };
+
+  const handleGenerateAi = async () => {
+    setPesanAi('');
+
+    if (deskripsiAi.trim().length < 10) {
+      setPesanAi('Deskripsi minimal 10 karakter.');
+      return;
     }
-  }
 
-  const kosongkan = () => {
-    setJudul('')
-    setGenre([])
-    setRating('')
-    setEpisode('')
-    setStatus('ongoing')
-    setPopularitas('50')
-    setGambar('')
-    setSinopsis('')
-    setPesanError('')
-  }
+    try {
+      setLoadingAi(true);
 
-  const handleSubmit = (e) => {
-    e.preventDefault()
+      const hasil = await generateAnimeAi(deskripsiAi);
 
-    if (judul.trim() === '') {
-      setPesanError('Judul anime tidak boleh kosong.')
-      return
+      // AI hanya mengisi draf form.
+      // Tidak ada penyimpanan database di sini.
+      setJudul(hasil.judul || '');
+      setGenre(Array.isArray(hasil.genre) ? hasil.genre : []);
+      setRating(
+        hasil.rating == null ? '' : String(hasil.rating)
+      );
+      setEpisode(
+        hasil.episode == null ? '' : String(hasil.episode)
+      );
+      setStatus(hasil.status || 'ongoing');
+      setPopularitas(String(hasil.popularitas ?? 0));
+      setGambar('');
+      setSinopsis(hasil.sinopsis || '');
+
+      setPesanAi(
+        'Data berhasil dibuat! Silakan periksa dan edit sebelum disimpan.'
+      );
+    } catch (error) {
+      setPesanAi(
+        error.message || 'Gagal menghubungi layanan AI.'
+      );
+    } finally {
+      setLoadingAi(false);
     }
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setPesanError('');
+
+    if (!judul.trim()) {
+      setPesanError('Judul Anime wajib diisi.');
+      return;
+    }
+
     if (genre.length === 0) {
-      setPesanError('Pilih minimal satu genre.')
-      return
+      setPesanError('Pilih minimal satu genre.');
+      return;
     }
 
-    onSimpan({
+    if (rating !== '' && (Number(rating) < 0 || Number(rating) > 10)) {
+      setPesanError('Rating harus berada di antara 0 sampai 10.');
+      return;
+    }
+
+    if (episode !== '' && Number(episode) < 0) {
+      setPesanError('Episode tidak boleh negatif.');
+      return;
+    }
+
+    if (Number(popularitas) < 0 || Number(popularitas) > 100) {
+      setPesanError('Popularitas harus berada di antara 0 sampai 100.');
+      return;
+    }
+
+    const data = {
       judul: judul.trim(),
       gambar: gambar.trim(),
-      genre: genre,
+      genre,
       rating: rating === '' ? null : Number(rating),
       episode: episode === '' ? null : Number(episode),
-      status: status,
-      popularitas: popularitas === '' ? 0 : Number(popularitas),
+      status,
+      popularitas: Number(popularitas),
       sinopsis: sinopsis.trim(),
-    })
+    };
 
-    if (!dataAwal) {
-      kosongkan()
+    try {
+      setLoading(true);
+      await onSimpan(data);
+    } catch (error) {
+      setPesanError(error.message || 'Gagal menyimpan Anime.');
+    } finally {
+      setLoading(false);
     }
-  }
+  };
 
   return (
     <section className="admin-form-box">
-      <h2>{dataAwal ? 'Edit Anime' : 'Tambah Anime'}</h2>
-
       <form className="admin-form" onSubmit={handleSubmit}>
+        <div className="ai-assistant-box">
+          <div className="ai-assistant-heading">
+            <div>
+              <h3>✨ AI Anime Assistant</h3>
+              <p>
+                Buat data anime secara otomatis dari deskripsi
+                menggunakan bantuan AI.
+              </p>
+            </div>
+          </div>
+
+          <label>
+            Deskripsi Anime
+            <textarea
+              placeholder="Contoh: Buat data anime Frieren, anime fantasy adventure tentang penyihir elf..."
+              value={deskripsiAi}
+              onChange={(e) => setDeskripsiAi(e.target.value)}
+              rows="4"
+              maxLength="2000"
+              disabled={loadingAi}
+            />
+          </label>
+
+          <div className="ai-assistant-action">
+            <small>
+              {deskripsiAi.length}/2000 karakter
+            </small>
+
+            <button
+              type="button"
+              className="btn-generate-ai"
+              onClick={handleGenerateAi}
+              disabled={loadingAi || loading}
+            >
+              {loadingAi
+                ? '✨ Sedang membuat data...'
+                : '✨ Generate dengan AI'}
+            </button>
+          </div>
+
+          {pesanAi && (
+            <p
+              className={
+                pesanAi.startsWith('Data berhasil')
+                  ? 'pesan-ai-sukses'
+                  : 'pesan-error'
+              }
+              role="status"
+            >
+              {pesanAi}
+            </p>
+          )}
+        </div>
         <div className="admin-row">
           <label>
-            Judul
+            Judul Anime *
             <input
               type="text"
               placeholder="Contoh: Dandadan Season 2"
               value={judul}
               onChange={(e) => setJudul(e.target.value)}
+              required
             />
           </label>
 
           <label>
-            Rating (0 - 10)
+            Rating (0–10)
             <input
               type="number"
               min="0"
@@ -108,17 +215,20 @@ function FormAnime({ dataAwal, onSimpan, onBatal }) {
 
           <label>
             Status
-            <select value={status} onChange={(e) => setStatus(e.target.value)}>
-              {Object.keys(STATUS_ANIME).map((kode) => (
+            <select
+              value={status}
+              onChange={(e) => setStatus(e.target.value)}
+            >
+              {Object.entries(STATUS_ANIME).map(([kode, item]) => (
                 <option key={kode} value={kode}>
-                  {STATUS_ANIME[kode].label}
+                  {item.label}
                 </option>
               ))}
             </select>
           </label>
 
           <label>
-            Skor Trending (0-100)
+            Popularitas (0–100)
             <input
               type="number"
               min="0"
@@ -130,31 +240,50 @@ function FormAnime({ dataAwal, onSimpan, onBatal }) {
         </div>
 
         <label>
-          Poster (path atau URL, kosongkan untuk gambar default)
+          Poster Anime
           <input
             type="text"
-            placeholder="/asset/img/nama-file.jpg"
+            placeholder="/asset/img/nama-file.jpg atau URL gambar"
             value={gambar}
             onChange={(e) => setGambar(e.target.value)}
           />
         </label>
 
+        {gambar && (
+          <div className="admin-poster-preview">
+            <span>Preview Poster</span>
+            <img
+              src={gambar}
+              alt="Preview poster Anime"
+              onError={(e) => {
+                e.currentTarget.style.display = 'none';
+              }}
+            />
+          </div>
+        )}
+
         <label>
           Sinopsis
           <textarea
-            placeholder="Ceritakan singkat tentang anime ini..."
+            placeholder="Ceritakan singkat tentang Anime ini..."
             value={sinopsis}
             onChange={(e) => setSinopsis(e.target.value)}
+            rows="5"
           />
         </label>
 
         <div className="genre-pilihan">
-          <span>Genre:</span>
+          <span>Genre *:</span>
+
           {DAFTAR_GENRE.map((nama) => (
             <button
               key={nama}
               type="button"
-              className={genre.includes(nama) ? 'chip chip-aktif' : 'chip'}
+              className={
+                genre.includes(nama)
+                  ? 'chip chip-aktif'
+                  : 'chip'
+              }
               onClick={() => pilihGenre(nama)}
             >
               {nama}
@@ -162,21 +291,36 @@ function FormAnime({ dataAwal, onSimpan, onBatal }) {
           ))}
         </div>
 
-        {pesanError !== '' && <p className="pesan-error">{pesanError}</p>}
+        {pesanError && (
+          <p className="pesan-error">{pesanError}</p>
+        )}
 
         <div className="form-tombol">
-          <button type="submit" className="btn-tambah">
-            {dataAwal ? 'Simpan Perubahan' : 'Tambah'}
+          <button
+            type="submit"
+            className="btn-tambah"
+            disabled={loading}
+          >
+            {loading
+              ? 'Menyimpan...'
+              : dataAwal
+                ? 'Simpan Perubahan'
+                : 'Tambah Anime'}
           </button>
-          {dataAwal && (
-            <button type="button" className="btn-batal" onClick={onBatal}>
-              Batal
-            </button>
-          )}
+
+          <button
+            type="button"
+            className="btn-batal"
+            onClick={onBatal}
+            disabled={loading}
+          >
+            Batal
+          </button>
         </div>
+
       </form>
     </section>
-  )
+  );
 }
 
-export default FormAnime
+export default FormAnime;

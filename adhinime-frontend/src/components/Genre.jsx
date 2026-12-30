@@ -14,7 +14,6 @@ function Genre({ daftarAnime }) {
   return (
     <main className="genre-page">
       <section className="genre-header">
-        <span className="section-label">BROWSE</span>
         <h1>Browse by Genre</h1>
         <p>Klik genre favoritmu untuk melihat anime di dalamnya.</p>
       </section>
