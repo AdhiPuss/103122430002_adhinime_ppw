@@ -1,7 +1,7 @@
 import { NestFactory } from '@nestjs/core';
 import { ValidationPipe } from '@nestjs/common';
 import { AppModule } from './app.module.js';
-import helmet from 'helmet';
+import * as helmetModule from 'helmet';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -26,7 +26,7 @@ async function bootstrap() {
     }),
   );
 
-  app.use(helmet());
+  app.use(helmetModule.default());
 
   const port = Number(process.env.PORT) || 3000;
   await app.listen(port, '0.0.0.0');
