@@ -1,7 +1,11 @@
 import { NestFactory } from '@nestjs/core';
 import { ValidationPipe } from '@nestjs/common';
 import { AppModule } from './app.module.js';
-import * as helmetModule from 'helmet';
+import { createRequire } from 'node:module';
+import type { RequestHandler } from 'express';
+
+const require = createRequire(import.meta.url);
+const helmet = require('helmet') as () => RequestHandler;
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -13,11 +17,11 @@ async function bootstrap() {
     .map((origin) => origin.trim())
     .filter(Boolean);
 
-    app.enableCors({
-      origin: allowedOrigins,
-      methods: ['GET', 'HEAD', 'POST', 'PATCH', 'DELETE', 'OPTIONS'],
-      allowedHeaders: ['Content-Type', 'Authorization'],
-    });
+  app.enableCors({
+    origin: allowedOrigins,
+    methods: ['GET', 'HEAD', 'POST', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
+  });
 
   app.useGlobalPipes(
     new ValidationPipe({
@@ -26,7 +30,7 @@ async function bootstrap() {
     }),
   );
 
-  app.use(helmetModule.default());
+  app.use(helmet());
 
   const port = Number(process.env.PORT) || 3000;
   await app.listen(port, '0.0.0.0');
