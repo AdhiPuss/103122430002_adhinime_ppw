@@ -6,7 +6,18 @@ import helmet from 'helmet';
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
-  app.enableCors();
+  const allowedOrigins = (
+    process.env.CORS_ORIGIN || 'http://localhost:5173'
+  )
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean);
+
+    app.enableCors({
+      origin: allowedOrigins,
+      methods: ['GET', 'HEAD', 'POST', 'PATCH', 'DELETE', 'OPTIONS'],
+      allowedHeaders: ['Content-Type', 'Authorization'],
+    });
 
   app.useGlobalPipes(
     new ValidationPipe({
@@ -17,6 +28,10 @@ async function bootstrap() {
 
   app.use(helmet());
 
-  await app.listen(3000);
+  const port = Number(process.env.PORT) || 3000;
+  await app.listen(port, '0.0.0.0');
+
+  console.log(`AdhiNime API berjalan pada port ${port}`);
 }
+
 bootstrap();
